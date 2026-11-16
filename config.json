@@ -1,0 +1,33 @@
+{
+    "typing_delay_ms": 35,
+    "wait_after_open_sec": 0.8,
+    "wait_after_confirm_sec": 2.0,
+    "countdown_sec": 2.0,
+    "confidence_threshold": 0.7,
+    "skip_already_redeemed": true,
+    "action_method": "directinput",
+    "submit_method": "both",
+    "close_after_confirm": false,
+    "manual_mode": true,
+    "manual_coords": {
+        "menu_exchange_btn": [
+            1047,
+            341
+        ],
+        "dialog_input_box": [
+            770,
+            549
+        ],
+        "dialog_confirm_btn": [
+            1009,
+            712
+        ]
+    },
+    "hotkeys": {
+        "start_batch": "F8",
+        "single_code": "F9",
+        "stop": "F10",
+        "test_scan": "F7"
+    },
+    "test_key": "test_val"
+}

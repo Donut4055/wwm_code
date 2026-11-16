@@ -1,0 +1,7 @@
+# Dependencies for Game Auto Code Redeemer
+opencv-python>=4.8.0
+numpy>=1.23.0
+mss>=9.0.0
+PyDirectInput>=1.0.4
+pynput>=1.7.6
+Pillow>=10.0.0

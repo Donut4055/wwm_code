@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Debug and temp files
+debug/
+*.log
+
+# User specific runtime data
+redeemed_codes.json
