@@ -32,6 +32,13 @@ class MainWindow(tk.Tk):
         self.minsize(880, 720)
         self.configure(bg="#18181b")
 
+        icon_path = os.path.join(self.scanner.assets_dir, "icon.ico")
+        if os.path.exists(icon_path):
+            try:
+                self.iconbitmap(icon_path)
+            except Exception:
+                pass
+
         self.config_data = load_config()
         self.scanner = VisionScanner()
         self.controller = InputController()
@@ -43,14 +50,13 @@ class MainWindow(tk.Tk):
         )
 
         self.api_data: Dict[str, Any] = {"active": [], "expired": [], "updatedAt": ""}
-        self.code_row_items: Dict[str, str] = {}  # code -> item_id
+        self.code_row_items: Dict[str, str] = {}
         self._hotkey_listener = None
 
         self._setup_styles()
         self._create_layout()
         self._start_global_hotkeys()
 
-        # Auto-fetch codes from API on startup in background
         self.after(300, self.action_fetch_api_codes)
 
         self.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -81,7 +87,6 @@ class MainWindow(tk.Tk):
             thickness=14
         )
 
-        # Style Treeview table
         self.style.configure(
             "Treeview",
             background="#18181b",
@@ -104,7 +109,6 @@ class MainWindow(tk.Tk):
         )
 
     def _create_layout(self):
-        # 1. Header Frame
         header = tk.Frame(self, bg="#27272a", padx=16, pady=10)
         header.pack(fill="x", side="top")
 
@@ -152,7 +156,6 @@ class MainWindow(tk.Tk):
         )
         self.status_badge.pack(side="right")
 
-        # 2. Hotkey Notice Banner
         banner = tk.Frame(self, bg="#0f172a", padx=14, pady=5)
         banner.pack(fill="x", side="top")
 
@@ -169,7 +172,6 @@ class MainWindow(tk.Tk):
         )
         banner_lbl.pack(side="left")
 
-        # 3. Main Notebook (Tabs)
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(fill="both", expand=True, padx=14, pady=(8, 2))
 
@@ -185,14 +187,12 @@ class MainWindow(tk.Tk):
         self._build_manual_tab()
         self._build_settings_tab()
 
-        # 4. Bottom Log & Progress Area
         self._build_log_area()
 
     def _build_api_tab(self):
         container = tk.Frame(self.tab_api, bg="#18181b", padx=10, pady=8)
         container.pack(fill="both", expand=True)
 
-        # Top Control Bar (Fetch, Search, Status)
         top_bar = tk.Frame(container, bg="#27272a", padx=10, pady=8)
         top_bar.pack(fill="x", pady=(0, 6))
 
@@ -219,7 +219,6 @@ class MainWindow(tk.Tk):
         )
         self.lbl_api_info.pack(side="left")
 
-        # Search box at right
         search_frame = tk.Frame(top_bar, bg="#27272a")
         search_frame.pack(side="right")
 
@@ -244,7 +243,6 @@ class MainWindow(tk.Tk):
         self.entry_search.pack(side="left")
         self.entry_search.bind("<KeyRelease>", lambda e: self._filter_tree())
 
-        # Selection Toolbar
         sel_bar = tk.Frame(container, bg="#18181b", pady=4)
         sel_bar.pack(fill="x")
 
@@ -352,7 +350,6 @@ class MainWindow(tk.Tk):
         )
         self.lbl_selected_summary.pack(side="right")
 
-        # Mark Status Sub-bar
         mark_bar = tk.Frame(container, bg="#18181b", pady=3)
         mark_bar.pack(fill="x")
 
@@ -393,7 +390,6 @@ class MainWindow(tk.Tk):
         )
         lbl_hint.pack(side="left", padx=8)
 
-        # Treeview Container
         tree_frame = tk.Frame(container, bg="#18181b")
         tree_frame.pack(fill="both", expand=True, pady=4)
 
@@ -433,10 +429,8 @@ class MainWindow(tk.Tk):
         self.tree.bind("<Key-m>", self._on_tree_key_m)
         self.tree.bind("<Key-M>", self._on_tree_key_m)
 
-        # Context Menu for Right Click
         self._build_tree_context_menu()
 
-        # Action Buttons Row
         action_row = tk.Frame(container, bg="#18181b", pady=6)
         action_row.pack(fill="x")
 
@@ -486,7 +480,6 @@ class MainWindow(tk.Tk):
         container = tk.Frame(self.tab_manual, bg="#18181b", padx=10, pady=8)
         container.pack(fill="both", expand=True)
 
-        # Single Manual Code
         single_frame = tk.LabelFrame(
             container,
             text=" ⚡ Nhập Nhanh 1 Code Bằng Tay ",
@@ -532,7 +525,6 @@ class MainWindow(tk.Tk):
         )
         btn_run_single.pack(side="right", padx=6)
 
-        # Batch Textarea
         batch_frame = tk.LabelFrame(
             container,
             text=" 📋 Nhập Danh Sách Code Riêng (Tự Do) ",
@@ -616,7 +608,6 @@ class MainWindow(tk.Tk):
         scrollbar.config(command=self.txt_batch.yview)
         self.txt_batch.bind("<KeyRelease>", lambda e: self._update_code_count())
 
-        # Action Buttons Row
         action_row = tk.Frame(batch_frame, bg="#27272a", pady=6)
         action_row.pack(fill="x")
 
@@ -652,7 +643,6 @@ class MainWindow(tk.Tk):
         container = tk.Frame(self.tab_settings, bg="#18181b", padx=12, pady=10)
         container.pack(fill="both", expand=True)
 
-        # Recognition Mode Group
         mode_group = tk.LabelFrame(
             container,
             text=" 🎯 Chế Độ Nhận Diện Vị Trí ",
@@ -694,7 +684,6 @@ class MainWindow(tk.Tk):
         )
         rb_manual.pack(anchor="w", pady=2)
 
-        # Manual coordinates subframe
         self.coord_frame = tk.Frame(mode_group, bg="#27272a", pady=6)
         self.coord_frame.pack(fill="x", padx=16)
 
@@ -734,7 +723,6 @@ class MainWindow(tk.Tk):
 
             self.entries_coord[key_name] = (e_x, e_y)
 
-        # Timing Group
         timing_group = tk.LabelFrame(
             container,
             text=" ⏱️ Tốc Độ & Thời Gian Chờ ",
@@ -764,7 +752,6 @@ class MainWindow(tk.Tk):
             ent.grid(row=idx, column=1, sticky="w", padx=10, pady=3)
             self.setting_entries[key_name] = ent
 
-        # Action Options
         opt_group = tk.LabelFrame(
             container,
             text=" 🔧 Tùy Chọn Thao Tác ",
@@ -791,7 +778,6 @@ class MainWindow(tk.Tk):
                 selectcolor="#18181b"
             ).pack(side="left", padx=8)
 
-        # History Management Group
         history_group = tk.LabelFrame(
             container,
             text=" 📁 Quản Lý Lịch Sử Code Đã Nhập ",
@@ -855,7 +841,6 @@ class MainWindow(tk.Tk):
         )
         btn_clear_history.pack(side="left", padx=4)
 
-        # Save config button
         btn_save_cfg = tk.Button(
             container,
             text="💾 LƯU CẤU HÌNH",
@@ -874,7 +859,6 @@ class MainWindow(tk.Tk):
         log_frame = tk.Frame(self, bg="#18181b", padx=14, pady=4)
         log_frame.pack(fill="both", expand=True, side="bottom")
 
-        # Progress bar & label
         p_row = tk.Frame(log_frame, bg="#18181b")
         p_row.pack(fill="x", pady=(0, 4))
 
@@ -918,7 +902,6 @@ class MainWindow(tk.Tk):
         )
         self.progress_bar.pack(fill="x", pady=(0, 4))
 
-        # Log Text Box
         log_box_frame = tk.Frame(log_frame, bg="#09090b")
         log_box_frame.pack(fill="both", expand=True)
 
@@ -937,7 +920,6 @@ class MainWindow(tk.Tk):
         self.txt_log.pack(side="left", fill="both", expand=True)
         scrollbar.config(command=self.txt_log.yview)
 
-        # Tags for colored logs
         self.txt_log.tag_config("info", foreground="#60a5fa")
         self.txt_log.tag_config("success", foreground="#34d399")
         self.txt_log.tag_config("warning", foreground="#fbbf24")
@@ -950,7 +932,6 @@ class MainWindow(tk.Tk):
             self.append_log("Game Where Winds Meet sẽ chặn tín hiệu chuột/phím nếu tool không có quyền Admin.", "warning")
             self.append_log("👉 Hãy chuột phải vào run.bat và chọn 'Run as administrator' để khắc phục.", "info")
 
-    # API Code Handling & Treeview
     def action_fetch_api_codes(self):
         self.btn_fetch.config(state="disabled", text="⏳ Đang tải...")
         self.lbl_api_info.config(text="Đang kết nối lấy dữ liệu từ wwmcodes...", fg="#fbbf24")
@@ -1071,7 +1052,6 @@ class MainWindow(tk.Tk):
         item = self.tree.identify_row(event.y)
         col = self.tree.identify_column(event.x)
         if item:
-            # If clicked on check column (#1) or space, toggle check
             if col == "#1":
                 vals = list(self.tree.item(item, "values"))
                 vals[0] = "☐" if vals[0] == "☑" else "☑"
@@ -1209,7 +1189,6 @@ class MainWindow(tk.Tk):
                 self.action_run_single_explicit(code)
 
     def _toggle_select_all(self):
-        # Check if all are selected
         all_checked = True
         for item in self.tree.get_children():
             if self.tree.item(item, "values")[0] != "☑":
@@ -1276,7 +1255,6 @@ class MainWindow(tk.Tk):
             self.progress_bar["value"] = percent
             self.lbl_progress.config(text=f"Tiến độ: {current}/{total} ({percent}%)  —  Code: {code} [{status}]")
 
-            # Update row in treeview if present
             item_id = self.code_row_items.get(code)
             if item_id and self.tree.exists(item_id):
                 vals = list(self.tree.item(item_id, "values"))
@@ -1306,7 +1284,6 @@ class MainWindow(tk.Tk):
             )
         self.after(0, _do_finish)
 
-    # User Actions
     def action_run_selected_codes(self):
         codes = self._get_selected_codes()
         if not codes:
@@ -1542,13 +1519,11 @@ class MainWindow(tk.Tk):
     def _clear_log(self):
         self.txt_log.delete("1.0", "end")
 
-    # Global Hotkeys
     def _start_global_hotkeys(self):
         try:
             from pynput import keyboard
 
             def _on_f8():
-                # If on API tab or have selected codes, run selected codes
                 if self.notebook.index("current") == 0 or self._get_selected_codes():
                     self.after(0, self.action_run_selected_codes)
                 else:

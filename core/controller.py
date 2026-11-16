@@ -4,7 +4,6 @@ from ctypes import wintypes
 from typing import Optional, Tuple
 import pydirectinput
 
-# 1. Enable DPI Awareness so screen pixel coordinates match mouse coordinates 1:1
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception:
@@ -15,11 +14,9 @@ except Exception:
 
 user32 = ctypes.windll.user32
 
-# Configure PyDirectInput
 pydirectinput.PAUSE = 0.05
 pydirectinput.FAILSAFE = True
 
-# Windows SendInput structures
 INPUT_KEYBOARD = 1
 INPUT_MOUSE = 0
 KEYEVENTF_KEYUP = 0x0002
@@ -127,23 +124,17 @@ class InputController:
         norm_x = int(target_x * 65535 / sw)
         norm_y = int(target_y * 65535 / sh)
 
-        # 1. Update OS cursor position
         user32.SetCursorPos(target_x, target_y)
 
-        # 2. Send Mouse Down via SendInput with exact normalized coordinates
         input_down = INPUT(
             type=INPUT_MOUSE,
             mi=MOUSEINPUT(dx=norm_x, dy=norm_y, mouseData=0, dwFlags=MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTDOWN, time=0, dwExtraInfo=0)
         )
         user32.SendInput(1, ctypes.byref(input_down), ctypes.sizeof(INPUT))
-
-        # Secondary fallback for DirectInput/RawInput games
         user32.mouse_event(MOUSEEVENTF_LEFTDOWN, norm_x, norm_y, 0, 0)
 
-        # Human-like hold duration so game loop catches the click
         time.sleep(max(0.06, hold_ms / 1000.0))
 
-        # 3. Send Mouse Up
         input_up = INPUT(
             type=INPUT_MOUSE,
             mi=MOUSEINPUT(dx=norm_x, dy=norm_y, mouseData=0, dwFlags=MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP, time=0, dwExtraInfo=0)

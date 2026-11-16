@@ -5,6 +5,11 @@ __pycache__/
 *.so
 .pytest_cache/
 
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
 # Debug and temp files
 debug/
 *.log

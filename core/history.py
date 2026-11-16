@@ -1,10 +1,19 @@
 import os
+import sys
 import json
 import time
 from typing import Dict, Any, Set, Optional, List
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HISTORY_FILE = os.path.join(ROOT_DIR, "redeemed_codes.json")
+
+def get_history_file() -> str:
+    if getattr(sys, "frozen", False):
+        base_dir = os.path.dirname(sys.executable)
+    else:
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_dir, "redeemed_codes.json")
+
+
+HISTORY_FILE = get_history_file()
 
 
 def load_history() -> Dict[str, Dict[str, Any]]:

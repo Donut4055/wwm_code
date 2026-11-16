@@ -133,12 +133,10 @@ class RedeemBot:
             if scan["state"] == "menu":
                 menu_btn = scan["menu_button"]["center"]
                 self.log(f"Tìm thấy nút Exchange Code tại {menu_btn} (Độ tin cậy: {scan['menu_button']['score']:.1%})", "info")
-                # Click to open menu (use robust click)
                 self.controller.click(menu_btn[0], menu_btn[1], hold_ms=90)
                 wait_open = float(self.config.get("wait_after_open_sec", 0.8))
                 time.sleep(wait_open)
 
-                # Re-scan to find input dialog
                 scan = self._scan_with_retries(retries=4, threshold=threshold)
                 if not scan or scan["state"] != "dialog":
                     self.log("Popup nhập code chưa hiển thị sau khi bấm nút!", "error")
@@ -154,23 +152,19 @@ class RedeemBot:
             self.log("Không tìm thấy vị trí ô nhập code trên màn hình!", "error")
             return False
 
-        # Click input box to focus (double click ensures focus in UE5/DirectX games)
         self.log(f"Bấm kích hoạt ô nhập code tại {target_input}", "info")
         self.controller.double_click(target_input[0], target_input[1])
         time.sleep(0.2)
 
-        # Clear existing text
         self.controller.clear_field()
         time.sleep(0.15)
 
-        # Type code
         typing_delay = int(self.config.get("typing_delay_ms", 35))
         method = self.config.get("action_method", "directinput")
         self.log(f"Đang gõ mã '{code}' (Tốc độ {typing_delay}ms/ký tự)...", "info")
         self.controller.type_string(code, delay_ms=typing_delay, method=method)
         time.sleep(0.25)
 
-        # Confirm
         submit_method = self.config.get("submit_method", "both")
         self.log(f"Gửi lệnh xác nhận ({submit_method})...", "info")
         self.controller.send_confirm(confirm_pos=target_confirm, method=submit_method)
