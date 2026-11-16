@@ -32,13 +32,6 @@ class MainWindow(tk.Tk):
         self.minsize(880, 720)
         self.configure(bg="#18181b")
 
-        icon_path = os.path.join(self.scanner.assets_dir, "icon.ico")
-        if os.path.exists(icon_path):
-            try:
-                self.iconbitmap(icon_path)
-            except Exception:
-                pass
-
         self.config_data = load_config()
         self.scanner = VisionScanner()
         self.controller = InputController()
@@ -48,6 +41,13 @@ class MainWindow(tk.Tk):
             on_progress=self.update_progress,
             on_complete=self.on_batch_complete
         )
+
+        icon_path = os.path.join(self.scanner.assets_dir, "icon.ico")
+        if os.path.exists(icon_path):
+            try:
+                self.iconbitmap(icon_path)
+            except Exception:
+                pass
 
         self.api_data: Dict[str, Any] = {"active": [], "expired": [], "updatedAt": ""}
         self.code_row_items: Dict[str, str] = {}
