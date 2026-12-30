@@ -3,7 +3,7 @@ import urllib.request
 import urllib.error
 from typing import Dict, Any, List, Optional
 
-PRIMARY_API_URL = "https://codes-backend-prod.wwmcodes.workers.dev/v1/codes"
+PRIMARY_API_URL = "https://wwmcodes.com/api/codes"
 FALLBACK_API_URL = "https://codes-backend.wwmcodes.workers.dev/v1/codes"
 API_URL = PRIMARY_API_URL
 
