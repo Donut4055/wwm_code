@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 
 DEFAULT_CONFIG = {
     "typing_delay_ms": 35,
@@ -8,10 +9,10 @@ DEFAULT_CONFIG = {
     "countdown_sec": 2.0,
     "confidence_threshold": 0.70,
     "skip_already_redeemed": True,
-    "action_method": "directinput",  # "directinput" or "unicode"
-    "submit_method": "both",         # "space", "click", or "both"
-    "close_after_confirm": False,    # press Esc after confirm
-    "manual_mode": False,            # whether to use manual coordinates
+    "action_method": "directinput",
+    "submit_method": "both",
+    "close_after_confirm": False,
+    "manual_mode": False,
     "manual_coords": {
         "menu_exchange_btn": [0, 0],
         "dialog_input_box": [0, 0],
@@ -25,7 +26,16 @@ DEFAULT_CONFIG = {
     }
 }
 
-CONFIG_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.json")
+
+def get_config_file() -> str:
+    if getattr(sys, "frozen", False):
+        base_dir = os.path.dirname(sys.executable)
+    else:
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_dir, "config.json")
+
+
+CONFIG_FILE = get_config_file()
 
 
 def load_config() -> dict:

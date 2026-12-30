@@ -39,7 +39,12 @@ Công cụ tự động hóa nhận diện hình ảnh màn hình, lấy danh s�
 ## 🚀 Hướng Dẫn Sử Dụng
 
 ### 1. Khởi động công cụ
-- Nhấp đúp vào file: **`run.bat`** (hoặc chạy lệnh `python main.py`).
+- **Cách 1 (Chạy App .exe trực tiếp)**: Vào thư mục `dist/` và nhấp đúp vào **`WWM_Code_Redeemer.exe`** (app đã nhúng sẵn quyền Admin tự động).
+- **Cách 2 (Chạy qua file .bat)**: Nhấp đúp vào file **`run.bat`**.
+- **Cách 3 (Chạy dòng lệnh)**: `python main.py`.
+
+### 2. Đóng gói lại thành app .exe khi cập nhật code
+- Nhấp đúp vào **`build.bat`** để tự động đóng gói ứng dụng ra `dist/WWM_Code_Redeemer.exe`.
 
 ### 2. Chọn và nhập code từ API:
 - Khi mở tool, danh sách code mới nhất từ server sẽ được tải về tự động và hiển thị trong tab **"🌐 Lấy Code Từ Server (WWM API)"**.
@@ -68,6 +73,9 @@ code tool/
 ├── ui/
 │   ├── main_window.py            # Giao diện chính Dark Mode với bảng chọn code
 │   └── preview_window.py         # Cửa sổ xem trước kết quả quét & tọa độ
+├── dist/
+│   └── WWM_Code_Redeemer.exe     # Ứng dụng độc lập (.exe)
+├── build.bat                     # File tự động build .exe 1-click
 ├── run.bat                       # File chạy nhanh 1-click trên Windows
 ├── main.py                       # File khởi động chính
 ├── test_tool.py                  # Bộ kiểm thử tự động

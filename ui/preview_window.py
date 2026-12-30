@@ -1,4 +1,5 @@
 import os
+import sys
 import tkinter as tk
 from tkinter import ttk, messagebox
 import cv2
@@ -24,7 +25,6 @@ class PreviewWindow(tk.Toplevel):
         self._display_image()
 
     def _create_widgets(self):
-        # Header Info Bar
         info_frame = tk.Frame(self, bg="#282830", padx=15, pady=10)
         info_frame.pack(fill="x", side="top")
 
@@ -60,7 +60,6 @@ class PreviewWindow(tk.Toplevel):
         )
         btn_save.pack(side="right")
 
-        # Detection Summary List
         summary_frame = tk.Frame(self, bg="#18181c", padx=15, pady=6)
         summary_frame.pack(fill="x", side="top")
 
@@ -87,7 +86,6 @@ class PreviewWindow(tk.Toplevel):
             )
             det_label.pack(side="left")
 
-        # Canvas for image preview
         self.canvas_frame = tk.Frame(self, bg="#121214")
         self.canvas_frame.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -98,7 +96,6 @@ class PreviewWindow(tk.Toplevel):
         if self.annotated_bgr is None:
             return
 
-        # Convert BGR to RGB
         img_rgb = cv2.cvtColor(self.annotated_bgr, cv2.COLOR_BGR2RGB)
         h, w = img_rgb.shape[:2]
 
@@ -118,8 +115,13 @@ class PreviewWindow(tk.Toplevel):
     def _save_debug_image(self):
         if self.annotated_bgr is None:
             return
-        os.makedirs("debug", exist_ok=True)
-        filename = os.path.join("debug", f"scan_{int(np.datetime64('now').astype('int64'))}.png")
+        if getattr(sys, "frozen", False):
+            base_dir = os.path.dirname(sys.executable)
+        else:
+            base_dir = "."
+        debug_dir = os.path.join(base_dir, "debug")
+        os.makedirs(debug_dir, exist_ok=True)
+        filename = os.path.join(debug_dir, f"scan_{int(np.datetime64('now').astype('int64'))}.png")
         if imwrite_unicode(filename, self.annotated_bgr):
             messagebox.showinfo("Thành công", f"Đã lưu ảnh debug tại:\n{filename}")
         else:

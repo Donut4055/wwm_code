@@ -1,11 +1,24 @@
 import os
+import sys
 import time
 from typing import Dict, Any, Optional, Tuple, List
 import cv2
 import numpy as np
 import mss
 
-ASSETS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+
+def get_assets_dir() -> str:
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(sys.executable)
+        external_assets = os.path.join(exe_dir, "assets")
+        if os.path.exists(external_assets):
+            return external_assets
+        bundled_dir = getattr(sys, "_MEIPASS", exe_dir)
+        return os.path.join(bundled_dir, "assets")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+
+
+ASSETS_DIR = get_assets_dir()
 
 
 def imread_unicode(path: str, flags: int = cv2.IMREAD_COLOR) -> Optional[np.ndarray]:
@@ -54,7 +67,6 @@ class VisionScanner:
 
     def capture_screen(self, monitor_index: int = 1) -> Tuple[np.ndarray, Dict[str, int]]:
         with mss.mss() as sct:
-            # Handle monitor index bounds
             idx = monitor_index if monitor_index < len(sct.monitors) else 1
             mon = sct.monitors[idx]
             raw = sct.grab(mon)
