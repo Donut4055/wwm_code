@@ -1,4 +1,7 @@
 import os
+import sys
+import queue
+from pathlib import Path
 import time
 import ctypes
 import threading
@@ -11,6 +14,7 @@ from core.redeemer import RedeemBot
 from core.vision import VisionScanner
 from core.controller import InputController
 from core.api_client import fetch_codes
+from core.app_update import VERSION, latest_release, stage_release, launch_installer
 from core.history import (
     load_history,
     mark_as_redeemed,
@@ -58,6 +62,10 @@ class MainWindow(tk.Tk):
         self._start_global_hotkeys()
 
         self.after(300, self.action_fetch_api_codes)
+        self.update_busy = False
+        self.update_installing = False
+        if getattr(sys, "frozen", False):
+            self.after(1600, lambda: self.check_app_update(False))
 
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
@@ -171,6 +179,9 @@ class MainWindow(tk.Tk):
             bg="#0f172a"
         )
         banner_lbl.pack(side="left")
+        self.update_button = ttk.Button(banner, text=f"v{VERSION} · Kiểm tra cập nhật",
+                                        command=lambda: self.check_app_update(True))
+        self.update_button.pack(side="right")
 
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(fill="both", expand=True, padx=14, pady=(8, 2))
@@ -1550,7 +1561,78 @@ class MainWindow(tk.Tk):
         except Exception as e:
             self.append_log(f"Không thể khởi động phím tắt toàn cục: {e}", "warning")
 
+    def _update_task(self, work, done):
+        results = queue.Queue()
+
+        def run():
+            try:
+                results.put((work(), None))
+            except Exception as error:
+                results.put((None, str(error) or type(error).__name__))
+
+        def poll():
+            try:
+                result, error = results.get_nowait()
+            except queue.Empty:
+                self.after(120, poll)
+                return
+            self.update_busy = False
+            self.update_button.state(["!disabled"])
+            done(result, error)
+
+        self.update_busy = True
+        self.update_button.state(["disabled"])
+        threading.Thread(target=run, daemon=True).start()
+        self.after(120, poll)
+
+    def check_app_update(self, manual):
+        if self.update_busy:
+            return
+
+        def checked(release, error):
+            if error:
+                self.append_log(f"Kiểm tra bản cập nhật: {error}", "warning")
+                if manual:
+                    messagebox.showwarning("Cập nhật", error, parent=self)
+                return
+            if release is None:
+                if manual:
+                    messagebox.showinfo("Cập nhật", f"v{VERSION} không có bản cập nhật mới.", parent=self)
+                return
+            if self.bot.is_running() or not getattr(sys, "frozen", False):
+                text = f"Có bản {release.version}. Để cài, hãy mở bản EXE và dừng tác vụ nhập code."
+                self.append_log(text, "warning")
+                if manual:
+                    messagebox.showinfo("Cập nhật", text, parent=self)
+                return
+            if messagebox.askyesno("Cập nhật ứng dụng", f"Có bản {release.version}. Tải và khởi động lại?", parent=self):
+                self.update_installing = True
+                self.update_button.configure(text="Đang tải bản cập nhật…")
+                self._update_task(lambda: stage_release(release, Path(sys.executable).resolve().parent),
+                                  lambda path, err: self._install_update(release, path, err))
+
+        self._update_task(latest_release, checked)
+
+    def _install_update(self, release, path, error):
+        self.update_installing = False
+        self.update_button.configure(text=f"v{VERSION} · Kiểm tra cập nhật")
+        try:
+            if error:
+                raise RuntimeError(error)
+            if self.bot.is_running():
+                raise RuntimeError("Đang nhập code. Hãy thử cập nhật sau khi hoàn tất.")
+            launch_installer(path, release)
+        except Exception as exc:
+            if path:
+                path.unlink(missing_ok=True)
+            messagebox.showwarning("Chưa cài bản cập nhật", str(exc), parent=self)
+            return
+        self._on_close()
+
     def _on_close(self):
+        if self.update_installing:
+            messagebox.showinfo("Cập nhật", "Vui lòng chờ tải và xác minh tệp.", parent=self)
+            return
         if self.bot.is_running():
             self.bot.stop()
         if self._hotkey_listener:

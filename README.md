@@ -38,6 +38,14 @@ Công cụ tự động hóa nhận diện hình ảnh màn hình, lấy danh s�
 
 ## 🚀 Hướng Dẫn Sử Dụng
 
+### Cập nhật ứng dụng Windows
+
+Bản 1.1 (tag `b`) chưa có updater. Để nâng lên 1.2 lần đầu, đóng app rồi thay EXE trong thư mục cũ, giữ nguyên `config.json` và `redeemed_codes.json`. Từ 1.2 app kiểm tra GitHub Releases khi mở; bạn cũng có thể bấm **Kiểm tra cập nhật**. App chỉ tải sau khi bạn đồng ý. Nếu đang nhập code, hãy kiểm tra lại sau khi hoàn tất.
+
+**Dành cho người phát hành:** Trên máy ký, tăng `VERSION` trong `core/app_update.py`, chạy `build.bat`, sau đó chạy `python sign_release.py sign`. Tạo release stable mới trong `Donut4055/wwm_code` với **tên** trùng chính xác `VERSION` (ví dụ `1.3`), tag mới (ví dụ `v1.3`), đính kèm **cả** `dist/WWM_Code_Redeemer.exe` và `dist/WWM_Code_Redeemer.exe.sig`, rồi đặt làm latest. Không dùng lại tag `b` và không sửa tệp sau khi ký. Chữ ký này dành cho updater, không phải Authenticode/SmartScreen.
+
+Khóa công khai `assets/release-key.bin` đi cùng source. Khóa riêng nằm **ngoài repo**, tại `%LOCALAPPDATA%\WWM-Release-Signing\key.dpapi`, được Windows DPAPI bảo vệ theo tài khoản hiện tại. Giữ bản sao lưu bảo mật và phương án khôi phục tài khoản/máy ký. Không tải khóa riêng lên GitHub. Không chạy lại `sign_release.py init` khi phát hành. Nếu mất khóa, cần phân phối thủ công một bản bootstrap có khóa mới.
+
 ### 1. Khởi động công cụ
 - **Cách 1 (Chạy App .exe trực tiếp)**: Vào thư mục `dist/` và nhấp đúp vào **`WWM_Code_Redeemer.exe`** (app đã nhúng sẵn quyền Admin tự động).
 - **Cách 2 (Chạy qua file .bat)**: Nhấp đúp vào file **`run.bat`**.
